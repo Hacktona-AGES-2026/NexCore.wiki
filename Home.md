@@ -127,7 +127,7 @@ Na configuração padrão validada para a rede pública, adota-se w_{clinico} = 
 P_{DPSS} = \left(\frac{t}{M}\right) \times \left(1 + \left[ w_{clinico} \cdot c_{clinico} + w_{social} \cdot EVFAM_{norm} \right]\right)
 ```
 
-#### 3 Calibração Inter-procedimentos (Algoritmo PAPRIKA / 1000minds)
+####3 Calibração Inter-procedimentos (Algoritmo PAPRIKA / 1000minds)
 
 
 Quando uma fila unificada de uma especialidade (ex.: Cirurgia Geral) gerencia múltiplos procedimentos distintos (como colecistectomia, colectomia e hernioplastia), ocorre o problema da heterogeneidade de parâmetros de escala (scale parameter heterogeneity). Ferramentas de priorização desenvolvidas isoladamente para cada cirurgia geram escores não comparáveis: um escore bruto de severidade de 80\% para uma herniação não possui o mesmo significado biológico ou a mesma urgência que um escore de 80\% para uma ressecção de tumor de cólon.
