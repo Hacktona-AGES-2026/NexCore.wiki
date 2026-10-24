@@ -1203,3 +1203,6 @@ O quadro destaca a Lei dos 60 dias e pacientes com câncer. A Wiki já aborda es
 - trilha de auditoria e possibilidade de revisão por profissionais responsáveis.
 
 O prazo legal deve funcionar como uma restrição regulatória claramente identificada. Sua interação com critérios de gravidade e com outras prioridades clínicas precisa ser definida e aprovada pela governança clínica e jurídica; não deve ser decidida implicitamente pelo modelo.
+
+### 7. Iterações
+<img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 16 20 40" src="https://github.com/user-attachments/assets/ebf583d5-fc68-455a-8a9f-2a8b9fcab3db" />
