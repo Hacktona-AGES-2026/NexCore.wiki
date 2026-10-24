@@ -378,8 +378,10 @@ Para evitar ambiguidades conceituais, é imperativo separar a nomenclatura opera
 #### 3.2. Método Proprietário DPSS (Escore de prioridade dinâmica socioeconômica): Integração Biopsicossocial via EVFAM
 
 O método DPSS (Dynamic Prioritisation System - Social/Biopsychosocial) expande o modelo SWALIS clássico ao incorporar formalmente determinantes sociais da saúde na função de priorização. A inclusão da dimensão socioeconômica atende ao princípio bioético da justiça distributiva, reconhecendo que a extrema vulnerabilidade social reduz a capacidade de enfrentamento do paciente e amplifica os impactos negativos da espera prolongada.
+<img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 17 48 02" src="https://github.com/user-attachments/assets/6e0aa9f0-8b1b-42f1-8ae2-6eff87ddf458" />
 
-A vulnerabilidade familiar é mensurada quantitativamente pela Escala de Vulnerabilidade Familiar (EVFAM), cujos itens cobrem a estrutura habitacional, a disponibilidade de renda, a presença de cuidadores no domicílio e o nível de escolaridade/analfabetismo do responsável.
+A vulnerabilidade
+ familiar é mensurada quantitativamente pela Escala de Vulnerabilidade Familiar (EVFAM), cujos itens cobrem a estrutura habitacional, a disponibilidade de renda, a presença de cuidadores no domicílio e o nível de escolaridade/analfabetismo do responsável.
 
 Normalização do Escore EVFAM
 
