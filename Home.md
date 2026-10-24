@@ -2,6 +2,8 @@
 
 ### 1. Diagnóstico e Gargalos na Gestão de Filas Cirúrgicas do SUS
 <img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 16 20 38" src="https://github.com/user-attachments/assets/adca8fa7-b1cd-4498-a043-7c3082a5c43d" />
+<img width="1600" height="897" alt="WhatsApp Image 2026-10-24 at 16 20 39" src="https://github.com/user-attachments/assets/270ebddc-f301-4a32-8f5f-ebc3364cf9f4" />
+
 
 #### 1.1. Subjetividade e Decisão Manual de Priorização
 
