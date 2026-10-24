@@ -1206,3 +1206,14 @@ O prazo legal deve funcionar como uma restrição regulatória claramente identi
 
 ### 7. Iterações
 <img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 16 20 40" src="https://github.com/user-attachments/assets/ebf583d5-fc68-455a-8a9f-2a8b9fcab3db" />
+
+### 8 Referências Bibliográficas
+
+1. **Feldman S, Hall K, Ko D, McDougall R.** Ethical Management of Elective Surgery Waiting Lists: A Framework of Clinicians’ Values in Action. *Bioethical Inquiry*. 2025; doi:10.1007/s11673-025-10481-0.
+2. **Gulino V, Ricci B, Russo S, Nigro M, Gallerani E, Lombardo E, Perger P, Campagna A, Buccioli M.** How's your waiting list? Key Performance Indicators for measuring surgical waiting list sustainability. *Annali di Igiene: Medicina Preventiva e di Comunità*. 2025 Nov-Dec; 37(6): 797-806\. doi:10.7416/ai.2025.2701.
+3. **Powers J, Ombler F, Hansen P, Aseervatham R, Grieve D, Ryan S, McGree JM, Corry P.** Making the incomparable comparable: Calibrating patient prioritisation tools for independent surgical procedures onto a common scale. *medRxiv*. 2024; doi:10.1101/2024.08.01.24311311.
+4. **Sun LY, Wijeysundera HC, Lee DS, van Diepen S, Ruel M, Bader Eddeen A, Mesana TG.** Derivation and validation of a clinical risk score to predict death among patients awaiting cardiac surgery in Ontario, Canada: a population-based study. *CMAJ Open*. 2022 Mar 8; 10(1): E173-E182\. doi:10.9778/cmajo.20210031.
+5. **Quan H, Sundararajan V, Halfon P, Fushimi K, Elixhauser A, Burnand B, Luthi JC, McKee M, Ghali WA.** Coding algorithms for defining comorbidities in ICD-9-CM and ICD-10 administrative data. *Medical Care*. 2005 Nov; 43(11): 1130-1139\. doi:10.1097/01.mlr.0000182534.19832.83.
+6. **Ministero della Salute (Italia).** Piano Nazionale di Governo delle Liste di Attesa (PNGLA) 2019-2021\. Roma: Ministero della Salute; 2019.
+7. **Victorian State Government, Department of Health.** Planned surgery access policy 2024\. Melbourne: Department of Health; 2024.
+8. **Brasil. Ministério da Saúde.** Portaria de Consolidação nº 1/GM/MS, de 28 de setembro de 2017\. Consolidação das normas sobre os direitos e deveres dos usuários da saúde, a organização e o funcionamento do Sistema Único de Saúde. Brasília: Ministério da Saúde; 2017.
