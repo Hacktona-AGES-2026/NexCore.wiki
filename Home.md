@@ -58,289 +58,11 @@ Inconformidade Regulatória e Judicialização: O descumprimento dos prazos máx
 
 Falha das Diretrizes Baseadas Apenas em Consenso de Especialistas: O estudo populacional CardiOttawa Waitlist Mortality Study (Sun et al., 2022), que avaliou 112.266 pacientes aguardando cirurgia cardíaca na província de Ontário, revelou que os prazos máximos tradicionais estabelecidos por consensos de especialistas (como os benchmarks da Canadian Cardiovascular Society) possuem limitada capacidade de discriminação (C-statístico de 0,577). O estudo demonstrou que parcela expressiva dos óbitos na lista de espera ocorre dentro dos prazos regulamentares considerados "seguros", evidenciando que a ordem cronológica por classe estática é insuficiente para evitar a mortalidade na fila.
 
-### 2. Arquitetura da Solução e Pipeline de Reordenação Dinâmica
 
-#### 2.1. Arquitetura de Ingestão de Eventos e Pipeline de Dados
 
-Para mitigar a estagnação e a cegueira clínica das listas estáticas, a arquitetura da solução foi desenvolvida sob o paradigma de Arquitetura Orientada a Eventos (Event-Driven Architecture - EDA). O pipeline captura em tempo real qualquer alteração no estado de saúde do paciente e reavalia de forma contínua a sua posição na fila.
+###2. Formulário Matemático e Metodologia: DPS Clássico vs. DPSS Proprietário
 
-+-----------------------------------------------------------------------------------+
-
-|               Fontes de Dados Clínicos (PEP / LIS / RIS / PACS)                    |
-
-|       Recursos FHIR: Observation, Condition, ServiceRequest, Encounter            |
-
-+-----------------------------------------------------------------------------------+
-
-│
-
-▼
-
-+-----------------------------------------------------------------------------------+
-
-|               1. Barramento de Ingestão de Eventos (Apache Kafka)                 |
-
-|               Tópico: fhir.clinical.events (Particionamento por Patient_ID)       |
-
-+-----------------------------------------------------------------------------------+
-
-│
-
-▼
-
-+-----------------------------------------------------------------------------------+
-
-|           2. Pipeline de Processamento de Stream (Stream Processing)              |
-
-|        - Validação de Esquema JSON e Mapeamento de Atributos Clínicos             |
-
-|        - Agregação de Parâmetros (Creatinina, Hb, FEVE, ICD-10, EVFAM)            |
-
-+-----------------------------------------------------------------------------------+
-
-│
-
-▼
-
-+-----------------------------------------------------------------------------------+
-
-|           3. Motor de Cálculo de Severidade e Vulnerabilidade (Engine)             |
-
-|        - Recálculo do AACCI Normalizado () [Cap de Idade em +4]          |
-
-|        - Avaliação da Vulnerabilidade Familiar Normalizada ()       |
-
-|        - Calibração Inter-procedimentos (Algoritmo PAPRIKA / 1000minds)           |
-
-+-----------------------------------------------------------------------------------+
-
-│
-
-▼
-
-+-----------------------------------------------------------------------------------+
-
-|            4. Motor de Priorização Dinâmica e Estrutura Max-Heap                      |
-
-|        - Cálculo da Prioridade Dinâmica:       |
-
-|        - Reordenação  em Fila de Prioridade Indexada (Max-Heap)        |
-
-+-----------------------------------------------------------------------------------+
-
-│
-
-▼
-
-+-----------------------------------------------------------------------------------+
-
-|         5. Camada de Broadcast via WebSockets (WSS) & Message Broker (Redis)      |
-
-|        - Redis Pub/Sub Dispatcher -> Servidores WSS                               |
-
-|        - Push Updates em Tempo Real para Painéis do Centro Cirúrgico e PEP        |
-
-+-----------------------------------------------------------------------------------+
-
-Especificação dos Recursos FHIR (HL7 FHIR Release 4)
-
-O sistema consome quatro recursos principais expostos pelas APIs dos prontuários eletrônicos:
-
-ServiceRequest: Define a solicitação de cirurgia eletiva, contendo o código do procedimento (tabela SIGTAP/SUS ou CBMPO), a data de inclusão na fila (t_0) e a classe de urgência atribuída.
-
-Observation: Transporta resultados de exames laboratoriais (ex.: creatinina sérica, hemoglobina) e exames complementares (ex.: fração de ejeção do ventrículo esquerdo no ecocardiograma).
-
-Condition: Representa novas comorbidades ou diagnósticos ativos mapeados via códigos ICD-10 / CID-10.
-
-Encounter: Registra internações de urgência, visitas ao pronto-socorro ou consultas ambulatoriais de reavaliação.
-
-Exemplo de Payload JSON de Evento Delta FHIR (Observation)
-
-Quando um laboratório de análises clínicas integrado publica o resultado de uma creatinina sérica alterada, o seguinte payload JSON é enviado ao tópico Apache Kafka fhir.clinical.events:
-
-```text
-{
-```
-
-"resourceType": "Observation",
-
-"id": "obs-creatinine-99482",
-
-"status": "final",
-
-"category": [
-
-```text
-{
-```
-
-"coding": [
-
-```text
-{
-```
-
-"system": "http://terminology.hl7.org/CodeSystem/observation-category",
-
-"code": "laboratory",
-
-"display": "Laboratory"
-
-}
-
-]
-
-}
-
-],
-
-"code": {
-
-"coding": [
-
-```text
-{
-```
-
-"system": "http://loinc.org",
-
-"code": "2160-0",
-
-"display": "Creatinine [Mass/volume] in Serum or Plasma"
-
-}
-
-]
-
-},
-
-"subject": {
-
-"reference": "Patient/PAC-30492"
-
-},
-
-"effectiveDateTime": "2025-02-28T14:30:00Z",
-
-"valueQuantity": {
-
-"value": 3.4,
-
-"unit": "mg/dL",
-
-"system": "http://unitsofmeasure.org",
-
-"code": "mg/dL"
-
-},
-
-"interpretation": [
-
-```text
-{
-```
-
-"coding": [
-
-```text
-{
-```
-
-"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
-
-"code": "H",
-
-"display": "High"
-
-}
-
-]
-
-}
-
-]
-
-}
-
-Fluxo Operacional de Dados (Passo a Passo)
-
-Emissão do Evento: O sistema do laboratório ou o PEP publica um recurso FHIR (Observation ou Condition) no barramento Apache Kafka.
-
-Ingestão e Validação: O worker de stream lê a mensagem do tópico fhir.clinical.events, valida o esquema JSON via Schema Registry e recupera o registro histórico do paciente.
-
-Atualização de Atributos Clínicos: O parâmetro clínico é atualizado (ex.: creatinina de 1,1\text{ mg/dL} alterada para 3,4\text{ mg/dL}, ativando a pontuação de Doença Renal Moderada a Severa no AACCI).
-
-Cálculo da Severidade Biológica (c_{ICC}): O escore do Índice de Comorbidade de Charlson Ajustado pela Idade é recalculado e submetido à normalização Min-Max, caindo no intervalo [0, 1].
-
-Cálculo da Vulnerabilidade Biopsicossocial (c_{DPSS}): Integra-se o escore normalizado da Escala de Vulnerabilidade Familiar (EVFAM_{norm}) com o c_{ICC} através dos pesos parametrizados (w_{clinico} e w_{social}).
-
-Calibração Inter-procedimentos (PAPRIKA): O vetor de gravidade do paciente é mapeado na escala intervalar comum (0% a 100%) do procedimento correspondente.
-
-```latex
-Recálculo do Score de Prioridade Dinâmica (P): O motor atualiza o tempo decorrido na fila (t) e calcula P = \left(\frac{t}{M}\right) \times (1 + c_{DPSS}).
-```
-
-Reordenação em Memória: O nó do paciente no Max-Heap é atualizado em tempo O(\log N), reclassificando a fila de espera da especialidade de forma determinística.
-
-Notificação via WebSocket: A alteração na ordem da fila gera um evento transmitido via Redis Pub/Sub para os servidores WebSocket, enviando um push update contendo a nova ordem do painel em milissegundos.
-
-#### 2.2. Motor de Reordenação Dinâmica e Camada de Comunicação via WebSockets
-
-Para suportar o recálculo contínuo de milhares de pacientes sem gerar gargalos de processamento, o motor utiliza uma estrutura de dados de Fila de Prioridade Indexada baseada em Max-Heap. A estrutura armazena ponteiros para os registros dos pacientes organizados pelo score P. A operação de atualização da chave de um paciente devido a um novo evento clínico é executada em tempo logarítmico O(\log N), e a extração do paciente de maior prioridade para agendamento é feita em tempo constante O(1).
-
-Para refletir a reordenação instantaneamente nos painéis das centrais de regulação e centros cirúrgicos sem utilizar requisições periódicas (polling), foi especificada uma camada de broadcast baseada em WebSockets (WSS) persistente.
-
-Especificação de Frame WSS (JSON over WebSocket)
-
-Quando ocorre uma alteração na ordem da fila, o servidor envia aos clientes conectados no canal da especialidade o seguinte frame:
-
-```text
-{
-```
-
-"event": "QUEUE_REORDERED",
-
-"timestamp": "2025-02-28T14:30:00.452Z",
-
-"specialty": "CIRURGIA_GERAL",
-
-"data": {
-
-"affected_patient_id": "PAC-30492",
-
-"old_position": 14,
-
-"new_position": 2,
-
-"delta_P": +0.845,
-
-"trigger_event": "FHIR_OBSERVATION_CREATININE_ELEVATION",
-
-"updated_queue_top_10": [
-
-```text
-{"position": 1, "patient_id": "PAC-10294", "score_P": 2.410, "status": "WAITING"},
-{"position": 2, "patient_id": "PAC-30492", "score_P": 2.185, "status": "WAITING"},
-{"position": 3, "patient_id": "PAC-04821", "score_P": 1.942, "status": "WAITING"}
-```
-
-]
-
-}
-
-}
-
-Gerenciamento do Ciclo de Vida da Conexão e Segurança
-
-Autenticação e Autorização: A conexão WebSocket é estabelecida via handshake HTTPS com cabeçalho Authorization: Bearer <JWT_TOKEN>. O token JWT é validado na borda (API Gateway) e assinado com chave RSA-4096, contendo as claims de acesso e permissões do usuário (Role-Based Access Control - RBAC).
-
-Estratégia de Reconexão com Exponential Backoff: Estações de trabalho hospitalares que sofram oscilações de rede implementam algoritmos de reconexão automática com retardo exponencial aleatorizado (Exponential Backoff com Jitter), iniciando em 1 segundo até o limite de 60 segundos.
-
-Throttling e Debouncing de Mensagens: Reordenações em massa causadas pela passagem do tempo (atualização diária à meia-noite do tempo de espera t) acionam mecanismos de debouncing na camada de publicação Redis, agrupando atualizações em janelas de 500 milissegundos para evitar sobrecarga de renderização no navegador do usuário final.
-
-### 3. Formulário Matemático e Metodologia: DPS Clássico vs. DPSS Proprietário
-
-#### 3.1. Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
+#### 2.1. Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
 <img width="1600" height="897" alt="WhatsApp Image 2026-10-24 at 16 20 39 (1)" src="https://github.com/user-attachments/assets/46e16fd6-5bac-451a-b669-69ae47a6eea8" />
 O modelo clássico de priorização dinâmica DPS, derivado da arquitetura do sistema italiano SWALIS (Surgical Waiting List Info System), formaliza a pr
 
@@ -375,7 +97,7 @@ Para evitar ambiguidades conceituais, é imperativo separar a nomenclatura opera
 | Classe C | Class B | Dor ou disfunção mínima; baixo impacto funcional e ausência de tendência à deterioração no curto prazo. | 180 dias | Crescimento gradual; a razão aumenta em +0,0055 por dia na fila. |
 | Classe D | Class C/D | Cirurgias eletivas simples; ausência de dor, disfunção ou incapacidade (pacientes assintomáticos). | 365 dias (ou sem prazo fixo) | Crescimento lento; mantido em patamares baixos por longos períodos. |
 
-#### 3.2. Método Proprietário DPSS (Escore de prioridade dinâmica socioeconômica): Integração Biopsicossocial via EVFAM
+#### 2.2. Método Proprietário DPSS (Escore de prioridade dinâmica socioeconômica): Integração Biopsicossocial via EVFAM
 
 O método DPSS (Dynamic Prioritisation System - Social/Biopsychosocial) expande o modelo SWALIS clássico ao incorporar formalmente determinantes sociais da saúde na função de priorização. A inclusão da dimensão socioeconômica atende ao princípio bioético da justiça distributiva, reconhecendo que a extrema vulnerabilidade social reduz a capacidade de enfrentamento do paciente e amplifica os impactos negativos da espera prolongada.
 <img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 17 48 02" src="https://github.com/user-attachments/assets/6e0aa9f0-8b1b-42f1-8ae2-6eff87ddf458" />
@@ -407,7 +129,7 @@ Na configuração padrão validada para a rede pública, adota-se w_{clinico} = 
 P_{DPSS} = \left(\frac{t}{M}\right) \times \left(1 + \left[ w_{clinico} \cdot c_{clinico} + w_{social} \cdot EVFAM_{norm} \right]\right)
 ```
 
-#### 3.3. Calibração Inter-procedimentos (Algoritmo PAPRIKA / 1000minds)
+#### 3 Calibração Inter-procedimentos (Algoritmo PAPRIKA / 1000minds)
 
 
 Quando uma fila unificada de uma especialidade (ex.: Cirurgia Geral) gerencia múltiplos procedimentos distintos (como colecistectomia, colectomia e hernioplastia), ocorre o problema da heterogeneidade de parâmetros de escala (scale parameter heterogeneity). Ferramentas de priorização desenvolvidas isoladamente para cada cirurgia geram escores não comparáveis: um escore bruto de severidade de 80\% para uma herniação não possui o mesmo significado biológico ou a mesma urgência que um escore de 80\% para uma ressecção de tumor de cólon.
@@ -516,124 +238,9 @@ A aplicação da função de truncamento garante a delimitação formal do fator
 
 ```latex
 c_{ICC} = \min \left( 1,0, \; \max \left( 0,0, \; \frac{AACCI_{paciente} - 0}{12 - 0} \right) \right)
-```
+``
 
-### 5. Explicabilidade (XAI) e Regras Formais via Árvores de Decisão CART
-
-#### 5.1. Necessidade de Explicabilidade em Algoritmos Clínicos de Triagem
-
-A implementação de sistemas de inteligência artificial e algoritmos de priorização em redes públicas de saúde enfrenta desafios de adesão e legitimidade jurídica quando baseada em modelos não interpretáveis ("caixa-preta").
-
-A Inteligência Artificial Explicável (XAI - Explainable Artificial Intelligence) é um requisito arquitetural obrigatório para:
-
-Auditabilidade Médica e Defesa Profissional: Permitir que juntas médicas analisem os fatores exatos que determinaram a subida ou descida de um paciente na fila.
-
-Transparência e Conformidade Jurídica: Fornecer justificativas matematicamente e clinicamente fundamentadas para responder a requisições do Ministério Público e do Judiciário.
-
-Apoio à Decisão sem Perda de Autonomia: Garantir que o algoritmo atue como uma ferramenta de suporte à decisão (Decision Support System - DSS), preservando a autoridade final do cirurgião responsável.
-
-#### 5.2. Extração de Regras Clínicas por Árvores de Decisão CART
-
-Para converter a função matemática contínua P em regras de decisão auditáveis, utiliza-se o algoritmo CART (Classification and Regression Trees). O CART ajusta uma árvore de decisão aos scores contínuos P e variáveis de entrada, gerando regras textuais no formato "SE-ENTÃO" (IF-THEN).
-
-O código Python a seguir demonstra o treinamento de uma árvore de decisão CART via scikit-learn e a extração de suas regras formais de triagem:
-
-```text
-import numpy as np
-import pandas as pd
-from sklearn.tree import DecisionTreeRegressor, export_text
-
-```
-
-# 1. Simulação de Dataset para Treinamento da Árvore CART
-
-np.random.seed(42)
-
-n_samples = 500
-
-razao_tempo = np.random.uniform(0.1, 1.5, n_samples)  # t / M
-
-c_ICC = np.random.uniform(0.0, 1.0, n_samples)  # Escore biológico
-
-EVFAM_norm = np.random.uniform(0.0, 1.0, n_samples)  # Vulnerabilidade social
-
-# Cálculo do Fator Composto e Score P
-
-c_DPSS = (0.7 * c_ICC) + (0.3 * EVFAM_norm)
-
-score_P = razao_tempo * (1.0 + c_DPSS)
-
-X = pd.DataFrame(
-
-```text
-{
-```
-
-"razao_tempo_t_M": razao_tempo,
-
-"c_ICC": c_ICC,
-
-"EVFAM_norm": EVFAM_norm,
-
-"c_DPSS": c_DPSS,
-
-}
-
-)
-
-y = score_P
-
-# 2. Ajuste da Árvore de Decisão CART (Regression Tree)
-
-cart_model = DecisionTreeRegressor(max_depth=3, random_state=42)
-
-cart_model.fit(X, y)
-
-# 3. Extração das Regras Formais em Texto
-
-feature_names = list(X.columns)
-
-tree_rules = export_text(cart_model, feature_names=feature_names)
-
-print("=== REGRAS FORMAIS DE TRIAGEM EXTRAÍDAS VIA CART (XAI) ===")
-
-print(tree_rules)
-
-Exemplo de Regras Formais Extraídas do Modelo CART
-
-Com base no modelo ajustado, a árvore CART sintetiza as seguintes regras de governança para exibição nos painéis operacionais:
-
-Regra 1 (Risco Crítico / Estouro de Prazo Iminente): SE (razao_tempo_t_M >= 0.85) E (c_DPSS >= 0.55) ENTAO Nível = "URGÊNCIA CRÍTICA" [Score P Médio = 2.15] Ação: Alocação prioritária na próxima grade cirúrgica disponível (janela < 7 dias).
-
-Regra 2 (Alta Gravidade Clínica / Prazo Intermediário): SE (razao_tempo_t_M < 0.85) E (c_ICC >= 0.65) ENTAO Nível = "PRIORIDADE CLÍNICA ELEVADA" [Score P Médio = 1.35] Ação: Reavaliação anestésica e priorização de agenda na Classe A/B.
-
-Regra 3 (Alta Vulnerabilidade Social): SE (razao_tempo_t_M >= 0.50) E (EVFAM_norm >= 0.70) ENTAO Nível = "PRIORIDADE SOCIAL RELEVANTE" [Score P Médio = 1.10] Ação: Acionamento do serviço social hospitalar e busca ativa do paciente.
-
-Regra 4 (Fluxo Regular): SE (razao_tempo_t_M < 0.50) E (c_DPSS < 0.40) ENTAO Nível = "ACOMPANHAMENTO REGULAR" [Score P Médio = 0.45] Ação: Manutenção no fluxo ambulatorial e monitoramento passivo de eventos FHIR.
-
-### 6. KPIs de Sustentabilidade e Eficiência Hospitalar (Modelo IRCCS Istituto Ortopedico Rizzoli)
-
-#### 6.1. Métricas da Dinâmica de Filas e Conceito de Fluxo Contínuo (Tight Flow)
-
-A avaliação da eficiência sustentável das listas cirúrgicas adota o modelo de indicadores do IRCCS Istituto Ortopedico Rizzoli (Gulino et al., 2025). O modelo baseia-se em quatro métricas volumétricas consolidadas em um determinado período de referência T:
-
-V_{listed} (Volume de Inscritos / Coorte Total de Entrada): Representa o volume total de pacientes associados à lista durante o período. Conforme a formulação de Rizzoli (Gulino et al., 2025, p. 800), V_{listed} é definido formalmente por: V_{listed} = n^\circ \text{ Pts ativos na WL} + n^\circ \text{ Pts cancelados/desistentes} + n^\circ \text{ Pts admitidos/operados}
-
-V_{cancelled} (Volume de Cancelados / Desistências): Número total de pacientes removidos da lista no período por cancelamento, abandono ou óbito.
-
-V_{overdue} (Volume de Pacientes Vencidos): Número de pacientes atualmente na fila cujo tempo decorrido t ultrapassou o prazo regulamentar M da sua classe de urgência (t > M).
-
-V_{admitted} (Volume de Admitidos / Operados): Número de pacientes efetivamente internados e submetidos à cirurgia no período.
-
-V_{WL} (Volume Total Ativo da Fila): Número total de pacientes aguardando cirurgia no momento da medição.
-
-Conceito de Fluxo Contínuo (Tight Flow)
-
-Inspirado na filosofia Lean Healthcare, o estado de sustentabilidade perfeita de uma lista de espera é atingido quando o sistema opera sob Fluxo Contínuo (Tight Flow). Esse estado teórico e operacional é definido pelas condições de contorno:
-
-\text{Fluxo Ideal: } V_{WL} = 0 \quad \text{(Todos os pacientes na fila possuem data fixa de internação agendada)} V_{listed} = V_{admitted} \quad \text{(A capacidade cirúrgica absorve integralmente a nova demanda)} V_{cancelled} = 0 \quad \text{e} \quad V_{overdue} = 0
-
-#### 6.2. Indicadores Chave de Desempenho (KPIs)
+#### 5. Indicadores Chave de Desempenho (KPIs)
 
 A partir das métricas volumétricas, o modelo Rizzoli estabelece três indicadores fundamentais:
 
@@ -659,7 +266,7 @@ Para permitir a plotagem espacial padronizada da matriz tridimensional no interv
 
 Exemplo: Um KPI_2 = 1,3 apresenta desvio de |1,0 - 1,3| = 0,3. O valor convertido para coordenadas no gráfico será 1,0 - 0,3 = 0,7.
 
-#### 6.3. Matriz Tridimensional de Sustentabilidade de Filas
+#### 5.3. Matriz Tridimensional de Sustentabilidade de Filas
 
 A visualização do estado da fila é obtida plotando os três KPIs em um gráfico cartesiano tridimensional ajustado:
 
@@ -710,9 +317,9 @@ Síntese Interpretativa dos Quadrantes de Sustentabilidade
 | Quadrante 3 | Inferior Esquerdo | Fila Crítica / Desequilibrada (Pior Cenário): Baixa capacidade de admissão (KPI_2 baixo) combinada com alta taxa de desistência (KPI_1 elevado). A fila é ineficiente, gerando insatisfação e esferas volumosas (KPI_3 alto). |
 | Quadrante 4 | Inferior Direito | Fila Hipertrófica: Baixa taxa de cancelamento (KPI_1 \to 0), mas capacidade de resposta insuficiente (KPI_2 baixo). A lista cresce continuamente, acumulando demanda reprimida e expandindo a esfera de vencidos (KPI_3). |
 
-### 7. Código de Implementação em Python e Referências Bibliográficas
+### 6. Código de Implementação em Python e Referências Bibliográficas
 
-#### 7.1. Motor de Priorização Dinâmica (Python / Pandas / Numpy)
+#### 6.1. Motor de Priorização Dinâmica (Python / Pandas / Numpy)
 
 O código Python a seguir implementa de forma completa o motor de priorização dinâmico DPSS, a normalização dos fatores clínicos e sociais, o ajuste rigoroso do cap de idade do AACCI, a estrutura de ordenação e o cálculo dos KPIs de sustentabilidade do modelo Rizzoli.
 
@@ -1069,7 +676,7 @@ for k, v in kpis.items():
 
 print(f"{k}: {v}")
 
-#### 7.2. Referências Bibliográficas
+#### 6.2. Referências Bibliográficas
 
 Feldman S, Hall K, Ko D, McDougall R. Ethical Management of Elective Surgery Waiting Lists: A Framework of Clinicians’ Values in Action. Bioethical Inquiry. 2025; doi:10.1007/s11673-025-10481-0.
 
