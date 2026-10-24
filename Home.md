@@ -62,7 +62,7 @@ Falha das Diretrizes Baseadas Apenas em Consenso de Especialistas: O estudo popu
 
 ###2. Formulário Matemático e Metodologia: DPS Clássico vs. DPSS Proprietário
 
-#### 2.1. Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
+####2.1 Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
 <img width="1600" height="897" alt="WhatsApp Image 2026-10-24 at 16 20 39 (1)" src="https://github.com/user-attachments/assets/46e16fd6-5bac-451a-b669-69ae47a6eea8" />
 O modelo clássico de priorização dinâmica DPS, derivado da arquitetura do sistema italiano SWALIS (Surgical Waiting List Info System), formaliza a pr
 
