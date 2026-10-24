@@ -1199,15 +1199,3 @@ O quadro destaca a Lei dos 60 dias e pacientes com câncer. A Wiki já aborda es
 - trilha de auditoria e possibilidade de revisão por profissionais responsáveis.
 
 O prazo legal deve funcionar como uma restrição regulatória claramente identificada. Sua interação com critérios de gravidade e com outras prioridades clínicas precisa ser definida e aprovada pela governança clínica e jurídica; não deve ser decidida implicitamente pelo modelo.
-
-### 7. Próximas decisões de projeto
-
-- [ ] Definir formalmente os conceitos de DPS, DPSS e ICC e a relação entre eles.
-- [ ] Especificar as variáveis de entrada, suas fontes e a frequência de atualização.
-- [ ] Documentar a fórmula de prioridade, os pesos e as regras de desempate.
-- [ ] Definir como tempo de espera, gravidade, deterioração e prazos legais interagem.
-- [ ] Selecionar tarefas de IA que realmente exigem processamento de texto livre.
-- [ ] Criar conjunto de referência revisado por especialistas para validar a extração clínica.
-- [ ] Definir quando é obrigatória a revisão humana e como contestar uma classificação.
-- [ ] Especificar logs, explicações, versionamento, segurança e monitoramento.
-- [ ] Testar o sistema em modo de simulação antes de qualquer uso em decisões reais.
