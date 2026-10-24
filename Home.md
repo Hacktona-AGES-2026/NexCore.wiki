@@ -46,8 +46,6 @@ Esse desequilíbrio gera uma competição direta por leitos de UTI e tempo de sa
 
 #### 1.3. Desconexão em Tempo Real e Desafios de Conformidade Legal
 
-
-
 A gestão convencional de filas cirúrgicas funciona como uma lista estática baseada na data de inclusão e na fotografia clínica tirada no momento da consulta inicial. A ausência de integração em tempo real entre a lista de espera e os sistemas de Prontuário Eletrônico do Paciente (PEP), laboratórios de análises clínicas e sistemas de arquivamento e comunicação de imagens (PACS) impede que o sistema reaja à evolução clínica do paciente enquanto ele aguarda o procedimento.
 
 A desconexão em tempo real acarreta graves implicações operacionais, regulatórias e clínicas:
@@ -60,9 +58,9 @@ Falha das Diretrizes Baseadas Apenas em Consenso de Especialistas: O estudo popu
 
 
 
-###2. Formulário Matemático e Metodologia: DPS Clássico vs. DPSS Proprietário
+### 2. Formulário Matemático e Metodologia: DPS Clássico vs. DPSS Proprietário
 
-####2.1 Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
+ Modelo Clássico Dynamic Prioritisation System (DPS / SWALIS)
 <img width="1600" height="897" alt="WhatsApp Image 2026-10-24 at 16 20 39 (1)" src="https://github.com/user-attachments/assets/46e16fd6-5bac-451a-b669-69ae47a6eea8" />
 O modelo clássico de priorização dinâmica DPS, derivado da arquitetura do sistema italiano SWALIS (Surgical Waiting List Info System), formaliza a pr
 
