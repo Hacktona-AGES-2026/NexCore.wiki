@@ -266,7 +266,7 @@ Para permitir a plotagem espacial padronizada da matriz tridimensional no interv
 
 Exemplo: Um KPI_2 = 1,3 apresenta desvio de |1,0 - 1,3| = 0,3. O valor convertido para coordenadas no gráfico será 1,0 - 0,3 = 0,7.
 
-#### 5.3. Matriz Tridimensional de Sustentabilidade de Filas
+#### 4.3. Matriz Tridimensional de Sustentabilidade de Filas
 
 A visualização do estado da fila é obtida plotando os três KPIs em um gráfico cartesiano tridimensional ajustado:
 
@@ -317,10 +317,10 @@ Síntese Interpretativa dos Quadrantes de Sustentabilidade
 | Quadrante 3 | Inferior Esquerdo | Fila Crítica / Desequilibrada (Pior Cenário): Baixa capacidade de admissão (KPI_2 baixo) combinada com alta taxa de desistência (KPI_1 elevado). A fila é ineficiente, gerando insatisfação e esferas volumosas (KPI_3 alto). |
 | Quadrante 4 | Inferior Direito | Fila Hipertrófica: Baixa taxa de cancelamento (KPI_1 \to 0), mas capacidade de resposta insuficiente (KPI_2 baixo). A lista cresce continuamente, acumulando demanda reprimida e expandindo a esfera de vencidos (KPI_3). |
 
-### 7. Iterações
+### 5. Iterações
 <img width="1600" height="900" alt="WhatsApp Image 2026-10-24 at 16 20 40" src="https://github.com/user-attachments/assets/ebf583d5-fc68-455a-8a9f-2a8b9fcab3db" />
 
-### 8 Referências Bibliográficas
+### 6. Referências Bibliográficas
 
 1. **Feldman S, Hall K, Ko D, McDougall R.** Ethical Management of Elective Surgery Waiting Lists: A Framework of Clinicians’ Values in Action. *Bioethical Inquiry*. 2025; doi:10.1007/s11673-025-10481-0.
 2. **Gulino V, Ricci B, Russo S, Nigro M, Gallerani E, Lombardo E, Perger P, Campagna A, Buccioli M.** How's your waiting list? Key Performance Indicators for measuring surgical waiting list sustainability. *Annali di Igiene: Medicina Preventiva e di Comunità*. 2025 Nov-Dec; 37(6): 797-806\. doi:10.7416/ai.2025.2701.
